@@ -1,0 +1,25 @@
+{
+  "expo": {
+    "name": "Don Bosco Connect",
+    "slug": "don-bosco-connect",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "donbosco",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "tn.donbosco.connect"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#1e40af"
+      },
+      "package": "tn.donbosco.connect"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store"
+    ]
+  }
+}
