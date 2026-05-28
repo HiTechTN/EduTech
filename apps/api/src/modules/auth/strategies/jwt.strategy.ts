@@ -3,7 +3,7 @@ import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 
 import { PrismaService } from '@/prisma/prisma.service';
-import type { JwtPayload } from '@donbosco/types';
+import type { JWTPayload } from '@donbosco/types';
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
@@ -15,7 +15,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     });
   }
 
-  async validate(payload: JwtPayload) {
+  async validate(payload: JWTPayload) {
     const user = await this.prisma.user.findUnique({
       where: { id: payload.sub },
       select: {

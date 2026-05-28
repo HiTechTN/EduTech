@@ -3,8 +3,6 @@ export { Input } from './components/ui/input';
 export { Card, CardHeader, CardBody, CardFooter } from './components/ui/card';
 export { Avatar, AvatarImage, AvatarFallback } from './components/ui/avatar';
 export { Badge } from './components/ui/badge';
-export { Modal } from './components/ui/modal';
-export { DropdownMenu } from './components/ui/dropdown-menu';
 export { Sidebar } from './components/layout/sidebar';
 export { Navbar } from './components/layout/navbar';
 export { ChatBubble } from './components/chat/chat-bubble';

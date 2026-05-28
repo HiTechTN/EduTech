@@ -6,7 +6,7 @@ import { EvaluationsService } from './evaluations.service';
 import { Roles } from '@/common/decorators';
 import { RolesGuard } from '@/common/guards/roles.guard';
 import { CurrentUser } from '@/common/decorators';
-import { User } from '@prisma/client';
+import { User, EvaluationType } from '@prisma/client';
 
 @ApiTags('evaluations')
 @ApiBearerAuth()
@@ -19,7 +19,7 @@ export class EvaluationsController {
   @Roles('TEACHER', 'SCHOOL_ADMIN')
   @UseGuards(RolesGuard)
   @ApiOperation({ summary: 'Create evaluation' })
-  async create(@Body() data: { title: string; type: string; subjectId: string; classroomId: string; date: Date; maxScore?: number; coefficient?: number }, @CurrentUser() user: User) {
+  async create(@Body() data: { title: string; type: EvaluationType; subjectId: string; classroomId: string; date: Date; maxScore?: number; coefficient?: number }, @CurrentUser() user: User) {
     return this.evaluationsService.create({ ...data, teacherId: user.id });
   }
 

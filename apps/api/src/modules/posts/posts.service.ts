@@ -11,7 +11,7 @@ export class PostsService {
 
   findAll() {
     return this.prisma.post.findMany({
-      include: { author: true, attachments: true },
+      include: { author: true, reactions: true },
       orderBy: { createdAt: 'desc' },
     });
   }
@@ -19,7 +19,7 @@ export class PostsService {
   findOne(id: string) {
     return this.prisma.post.findUnique({
       where: { id },
-      include: { author: true, attachments: true, comments: true, likes: true },
+      include: { author: true, reactions: true, comments: true },
     });
   }
 

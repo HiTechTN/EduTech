@@ -2,10 +2,9 @@ import { Injectable, UnauthorizedException, ConflictException, Logger } from '@n
 import { JwtService } from '@nestjs/jwt';
 import { PrismaService } from '@/prisma/prisma.service';
 import * as bcrypt from 'bcryptjs';
-import { v4 as uuid } from 'uuid';
-import { createHash } from 'crypto';
+import { createHash, randomUUID } from 'crypto';
 
-import type { JwtPayload, TokenPair } from '@donbosco/types';
+import type { JWTPayload, TokenPair } from '@donbosco/types';
 
 @Injectable()
 export class AuthService {
@@ -166,16 +165,16 @@ export class AuthService {
   }
 
   private async generateTokens(userId: string, role: string, schoolId?: string | null): Promise<TokenPair> {
-    const payload: JwtPayload = {
+    const payload: JWTPayload = {
       sub: userId,
-      role: role as JwtPayload['role'],
+      role: role as JWTPayload['role'],
       schoolId: schoolId ?? undefined,
       type: 'ACCESS',
     };
 
     const accessToken = this.jwtService.sign(payload);
 
-    const rawRefresh = uuid() + '-' + uuid();
+    const rawRefresh = randomUUID() + '-' + randomUUID();
     const tokenHash = createHash('sha256').update(rawRefresh).digest('hex');
 
     await this.prisma.refreshToken.create({

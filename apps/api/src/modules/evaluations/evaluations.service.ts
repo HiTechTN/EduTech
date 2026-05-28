@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '@/prisma/prisma.service';
+import { EvaluationType } from '@prisma/client';
 
 @Injectable()
 export class EvaluationsService {
@@ -7,7 +8,7 @@ export class EvaluationsService {
 
   async create(data: {
     title: string;
-    type: string;
+    type: EvaluationType;
     subjectId: string;
     classroomId: string;
     teacherId: string;

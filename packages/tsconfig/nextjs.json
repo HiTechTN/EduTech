@@ -1,5 +1,5 @@
 {
-  "extends": "@donbosco/tsconfig/base.json",
+  "extends": "./base.json",
   "compilerOptions": {
     "jsx": "preserve",
     "module": "ESNext",

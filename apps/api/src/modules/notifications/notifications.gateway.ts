@@ -9,7 +9,7 @@ import { Injectable } from '@nestjs/common';
 @Injectable()
 export class NotificationsGateway {
   @WebSocketServer()
-  server: Server;
+  server!: Server;
 
   sendNotification(userId: string, notification: Record<string, unknown>) {
     this.server.to(`user:${userId}`).emit('notification', notification);

@@ -189,6 +189,10 @@ model User {
   parentLinks     StudentParentLink[]   @relation("parent_links")
   studentLinks    StudentParentLink[]   @relation("student_links")
   sentMessages    Message[]             @relation("sender")
+  mainTeacherClassrooms Classroom[]     @relation("MainTeacherClassrooms")
+  chatParticipants ChatParticipant[]
+  chatMessages     ChatMessage[]       @relation("ChatMessageSender")
+  quizAttempts     QuizAttempt[]
   threadParticipants ThreadParticipant[]
   notifications   Notification[]
   teachingAssignments TeacherSubjectAssignment[]
@@ -203,6 +207,8 @@ model User {
   comments        Comment[]
   reactions       Reaction[]
   enrollments     ClassEnrollment[]
+  assignments     Assignment[]
+  submissions     Submission[]
 
   @@index([email])
   @@index([schoolId])
@@ -270,8 +276,9 @@ model Classroom {
 
   school        School   @relation(fields: [schoolId], references: [id], onDelete: Cascade)
   academicYear  AcademicYear @relation(fields: [academicYearId], references: [id], onDelete: Cascade)
-  mainTeacher   User?    @relation(fields: [mainTeacherId], references: [id], onDelete: SetNull)
+  mainTeacher   User?    @relation("MainTeacherClassrooms", fields: [mainTeacherId], references: [id], onDelete: SetNull)
   enrollments   ClassEnrollment[]
+  teacherAssignments TeacherSubjectAssignment[]
   courses       Course[]
   evaluations   Evaluation[]
   absences      Absence[]
@@ -333,6 +340,7 @@ model Subject {
   evaluations Evaluation[]
   timetableSlots TimetableSlot[]
   documentChunks DocumentChunk[]
+  absences    Absence[]
 
   @@unique([schoolId, code])
   @@map("subjects")
@@ -405,6 +413,7 @@ model Course {
   quizzes        Quiz[]
   evaluations    Evaluation[]
   documentChunks DocumentChunk[]
+  assignments    Assignment[]
 
   @@index([classroomId])
   @@index([subjectId])
@@ -429,9 +438,54 @@ model CourseFile {
 
   course           Course           @relation(fields: [courseId], references: [id], onDelete: Cascade)
   uploader         User?            @relation(fields: [uploadedBy], references: [id], onDelete: SetNull)
+  documentChunks   DocumentChunk[]
 
   @@index([courseId])
   @@map("course_files")
+}
+
+// ============================================================
+// ASSIGNMENTS
+// ============================================================
+
+model Assignment {
+  id          String   @id @default(uuid()) @db.Uuid
+  title       String
+  description String?
+  dueDate     DateTime @map("due_date")
+  maxScore    Float    @default(20.0) @map("max_score")
+  courseId    String?  @map("course_id") @db.Uuid
+  createdById String   @map("created_by") @db.Uuid
+  classroomId String?  @map("classroom_id") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  course      Course?    @relation(fields: [courseId], references: [id], onDelete: SetNull)
+  createdBy   User       @relation(fields: [createdById], references: [id], onDelete: Cascade)
+  submissions Submission[]
+
+  @@index([courseId])
+  @@map("assignments")
+}
+
+model Submission {
+  id           String   @id @default(uuid()) @db.Uuid
+  assignmentId String   @map("assignment_id") @db.Uuid
+  studentId    String   @map("student_id") @db.Uuid
+  content      String?
+  fileUrl      String?  @map("file_url")
+  score        Float?
+  feedback     String?
+  submittedAt  DateTime @default(now()) @map("submitted_at")
+  gradedAt     DateTime? @map("graded_at")
+
+  assignment Assignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  student    User       @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([assignmentId, studentId])
+  @@index([assignmentId])
+  @@index([studentId])
+  @@map("submissions")
 }
 
 // ============================================================
@@ -749,7 +803,7 @@ model ChatMessage {
   updatedAt   DateTime @updatedAt @map("updated_at")
 
   room        ChatRoom @relation(fields: [roomId], references: [id], onDelete: Cascade)
-  sender      User     @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  sender      User     @relation("ChatMessageSender", fields: [senderId], references: [id], onDelete: Cascade)
 
   @@index([roomId, createdAt])
   @@map("chat_messages")
@@ -793,7 +847,7 @@ model Message {
   createdAt     DateTime @default(now()) @map("created_at")
 
   thread        MessageThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
-  sender        User?         @relation(fields: [senderId], references: [id], onDelete: SetNull)
+  sender        User?         @relation("sender", fields: [senderId], references: [id], onDelete: SetNull)
 
   @@index([threadId, createdAt])
   @@map("messages")
@@ -837,6 +891,7 @@ model Comment {
   author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
   parent    Comment? @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
   replies   Comment[] @relation("CommentReplies")
+  reactions Reaction[]
 
   @@index([postId])
   @@map("comments")

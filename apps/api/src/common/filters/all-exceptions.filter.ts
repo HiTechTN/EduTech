@@ -12,9 +12,12 @@ import { HttpAdapterHost } from '@nestjs/core';
 export class AllExceptionsFilter implements ExceptionFilter {
   private readonly logger = new Logger(AllExceptionsFilter.name);
 
-  constructor(private readonly httpAdapterHost: HttpAdapterHost) {}
+  constructor(private readonly httpAdapterHost?: HttpAdapterHost) {}
 
   catch(exception: unknown, host: ArgumentsHost) {
+    if (!this.httpAdapterHost) {
+      throw exception;
+    }
     const { httpAdapter } = this.httpAdapterHost;
     const ctx = host.switchToHttp();
 

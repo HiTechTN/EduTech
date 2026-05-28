@@ -1,5 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '@/prisma/prisma.service';
+import { Prisma } from '@prisma/client';
 
 import type { NotificationType } from '@prisma/client';
 
@@ -22,7 +23,7 @@ export class NotificationsService {
         type: data.type,
         title: data.title,
         body: data.body,
-        data: data.data ?? {},
+        data: (data.data ?? {}) as Prisma.InputJsonValue,
       },
     });
 
@@ -39,7 +40,7 @@ export class NotificationsService {
         type: data.type,
         title: data.title,
         body: data.body,
-        data: data.data ?? {},
+        data: (data.data ?? {}) as Prisma.InputJsonValue,
       })),
     });
 

@@ -1,6 +1,6 @@
 import { PrismaClient, Role } from '@prisma/client';
 import * as bcrypt from 'bcryptjs';
-import { v4 as uuid } from 'uuid';
+import { randomUUID } from 'crypto';
 
 const prisma = new PrismaClient();
 
@@ -80,7 +80,7 @@ async function main() {
 
   for (const s of subjects) {
     await prisma.subject.upsert({
-      where: { id: uuid() },
+      where: { id: randomUUID() },
       update: {},
       create: { ...s, schoolId: school.id },
     });
@@ -107,7 +107,7 @@ async function main() {
 
   for (const c of classes) {
     await prisma.classroom.upsert({
-      where: { id: uuid() },
+      where: { id: randomUUID() },
       update: {},
       create: {
         ...c,

@@ -12,7 +12,6 @@ COPY packages/ ./packages
 RUN pnpm install --frozen-lockfile
 
 COPY apps/api/ ./apps/api
-COPY packages/ ./packages
 
 RUN pnpm --filter @donbosco/api prisma generate
 RUN pnpm --filter @donbosco/api build

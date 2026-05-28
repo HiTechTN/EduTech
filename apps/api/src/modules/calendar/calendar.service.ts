@@ -6,25 +6,25 @@ export class CalendarService {
   constructor(private readonly prisma: PrismaService) {}
 
   createEvent(data: any) {
-    return this.prisma.event.create({ data });
+    return this.prisma.schoolEvent.create({ data });
   }
 
   findAllEvents() {
-    return this.prisma.event.findMany({
-      include: { createdBy: true },
+    return this.prisma.schoolEvent.findMany({
+      include: { creator: true },
       orderBy: { startDate: 'asc' },
     });
   }
 
   findOneEvent(id: string) {
-    return this.prisma.event.findUnique({ where: { id } });
+    return this.prisma.schoolEvent.findUnique({ where: { id } });
   }
 
   updateEvent(id: string, data: any) {
-    return this.prisma.event.update({ where: { id }, data });
+    return this.prisma.schoolEvent.update({ where: { id }, data });
   }
 
   removeEvent(id: string) {
-    return this.prisma.event.delete({ where: { id } });
+    return this.prisma.schoolEvent.delete({ where: { id } });
   }
 }
